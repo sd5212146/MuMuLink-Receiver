@@ -16,6 +16,21 @@
 
 ---
 
+## 先看一眼
+
+<img src="docs/img/real-setup.jpg" width="880" alt="实拍：掌机 + 电脑 + 第二块屏">
+
+<p align="center"><sub>▲ 实拍场景：① 掌机（画面来源）　② 电脑上的 MuMuLink（可选，主要用来一键开通无线调试）　③ 装了本 App 的第二块屏</sub></p>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/real-screen.jpg" width="400" alt="第二块屏特写"></td>
+    <td width="46%" valign="middle"><sub><b>第二块屏特写</b><br>这块屏没有接掌机的数据线，也不经过电脑中转——App 自己在局域网里连上掌机取流，画面右上角是自带的性能角标（帧率 / 延迟 / 码率）。家里的电视、便携屏、旧手机、备用掌机都能当这块屏。</sub></td>
+  </tr>
+</table>
+
+---
+
 ## 这是什么
 
 一台闲置的安卓电视（或 HDMI 棒、便携屏、旧手机）装上下面的 APK，就能当掌机的第二块屏幕：掌机用数据线开一次无线调试，之后**不用电脑**，电视端自己发现掌机、直接连、直接看。

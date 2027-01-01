@@ -16,6 +16,21 @@
 
 ---
 
+## See it in action
+
+<img src="docs/img/real-setup-en.jpg" width="880" alt="Real setup: handheld + PC + second screen">
+
+<p align="center"><sub>▲ Shot on a real desk: ① the handheld (video source)　② MuMuLink on a PC (optional — mainly used to switch wireless debugging on with one click)　③ a second screen running this app</sub></p>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/real-screen.jpg" width="400" alt="Close-up of the second screen"></td>
+    <td width="46%" valign="middle"><sub><b>Close-up of the second screen</b><br>No cable to the handheld and no PC relaying it — the app connects to the handheld over the LAN on its own, and the overlay in the top-right corner is the built-in HUD (frame rate / latency / bitrate). A TV, a portable screen, an old phone or a spare handheld all work as this second display.</sub></td>
+  </tr>
+</table>
+
+---
+
 ## What is this
 
 Install the APK on a spare Android TV (or an HDMI stick, a portable screen, an old phone) and it becomes a second display for your handheld. Enable wireless debugging on the handheld once, and from then on **no PC is needed** — the TV side finds the handheld, connects and plays by itself.
