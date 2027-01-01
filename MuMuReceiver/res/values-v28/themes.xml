@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 28+: turn off the system default focus/hover highlight (a translucent white
+         rectangle drawn over the focused view). On this fullscreen video UI that highlight
+         covered the whole screen when a gamepad d-pad key moved system focus. -->
+    <style name="MuMuTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+</resources>

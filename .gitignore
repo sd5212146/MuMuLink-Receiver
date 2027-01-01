@@ -1,0 +1,15 @@
+# build outputs
+MuMuReceiver/build/
+*.apk
+*.apk.idsig
+*.dex
+*.jar
+
+# signing key must never be committed (generate your own, see README)
+*.keystore
+
+# editor / os noise
+.vs/
+.idea/
+*.user
+Thumbs.db
