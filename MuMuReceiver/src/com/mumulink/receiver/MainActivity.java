@@ -100,6 +100,7 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
     private ViewGroup setupPanel;
     private TextView overlay;
     private SettingsPage settingsPage;
+    private HelpPage helpPage;      // 使用说明页（正文在 assets/help-zh.txt / help-en.txt）
     private QuickPanel quickPanel;
 
     private LinearLayout guideBox;
@@ -273,6 +274,11 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
         root.addView(settingsPage, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        helpPage = new HelpPage(this, () -> closeHelp());
+        helpPage.setVisibility(View.GONE);
+        root.addView(helpPage, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
         quickPanel = new QuickPanel(this, store, new QuickPanel.Listener() {
             @Override public void onChanged() { applySettingsToViews(); }
             @Override public void onDismissRequested() { hideQuickPanelAnimated(); }
@@ -427,8 +433,10 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
                 ViewGroup.LayoutParams.WRAP_CONTENT, dp(8), 0, 0, 0));
 
         Button btnSettings = UiKit.button(this, "设置", false);
+        Button btnHelp = UiKit.button(this, "使用说明", false);
         btnConnect = UiKit.button(this, "连接", true);
         btnSettings.setOnClickListener(v -> openSettings());
+        btnHelp.setOnClickListener(v -> openHelp());
         btnConnect.setOnClickListener(v -> connectFromSelection());
 
         LinearLayout ipRow = new LinearLayout(this);
@@ -508,14 +516,19 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
             LinearLayout btnRow = new LinearLayout(this);
             btnRow.setOrientation(LinearLayout.HORIZONTAL);
             btnRow.setGravity(Gravity.CENTER_VERTICAL);
-            btnRow.addView(btnSettings, UiKit.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.85f));
-            LinearLayout.LayoutParams cblp = UiKit.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.15f);
-            cblp.leftMargin = dp(8);
-            btnRow.addView(btnConnect, cblp);
+            // 窄面板里三个按钮挤一行会截字：说明 + 设置一行，「连接」单独一行撑满（主按钮更显眼）
+            btnRow.addView(btnHelp, UiKit.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams sblp = UiKit.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            sblp.leftMargin = dp(8);
+            btnRow.addView(btnSettings, sblp);
             LinearLayout.LayoutParams brlp = UiKit.lp(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             brlp.topMargin = dp(10);
             right.addView(btnRow, brlp);
+            LinearLayout.LayoutParams cblp = UiKit.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            cblp.topMargin = dp(8);
+            right.addView(btnConnect, cblp);
         } else {
             // ---- 窄屏：上下滚动，底部按钮条固定在屏幕最下方 ----
             ScrollView sv = new ScrollView(this);
@@ -583,6 +596,8 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
             bottom.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
             bottom.setBackground(UiKit.barBg());
             bottom.setPadding(dp(16), 0, dp(16), 0);
+            bottom.addView(btnHelp, UiKit.lpMargins(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, dp(10), 0));
             bottom.addView(btnSettings, UiKit.lpMargins(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, dp(10), 0));
             bottom.addView(btnConnect);
@@ -753,6 +768,7 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
     private boolean guideVisible() {
         return setupPanel != null && setupPanel.getVisibility() == View.VISIBLE
                 && (settingsPage == null || settingsPage.getVisibility() != View.VISIBLE)
+                && (helpPage == null || helpPage.getVisibility() != View.VISIBLE)
                 && !isFinishing();
     }
 
@@ -905,6 +921,7 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
         hudView.setVisibility(View.GONE);
         video.setVisibility(View.GONE);
         settingsPage.setVisibility(View.GONE);
+        if (helpPage != null) helpPage.setVisibility(View.GONE);
         hideQuickPanel();
         setupPanel.setVisibility(View.VISIBLE);
         lanScan.stop();
@@ -967,6 +984,19 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
         settingsPage.setVisibility(View.VISIBLE);
     }
 
+    /** 打开使用说明页（按当前语言重读一遍 assets 里的正文）。 */
+    private void openHelp() {
+        handler.removeCallbacks(guideTick);
+        helpPage.refresh();
+        helpPage.setVisibility(View.VISIBLE);
+    }
+
+    private void closeHelp() {
+        helpPage.setVisibility(View.GONE);
+        refreshOverlay();
+        restartGuideTick();
+    }
+
     private void showQuickPanel() {
         if (quickPanel != null) quickPanel.showPanel();
     }
@@ -1023,10 +1053,20 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
         restartGuideTick();
     }
 
+    @Override
+    public void onOpenHelp() {
+        openHelp();
+    }
+
     // ================= 返回键 / 遥控器 =================
 
     @Override
     public void onBackPressed() {
+        // 说明页是从设置页 / 引导页里盖上去的，必须最先判，否则返回键会先关掉后面那层
+        if (helpPage != null && helpPage.getVisibility() == View.VISIBLE) {
+            closeHelp();
+            return;
+        }
         if (quickPanel.getVisibility() == View.VISIBLE) {
             store.save();
             hideQuickPanelAnimated();
@@ -1053,6 +1093,11 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        // 说明页开着：上下 / 翻页键用来滚正文，别漏到底下当手柄键用
+        if (helpPage != null && helpPage.getVisibility() == View.VISIBLE
+                && helpPage.handleKeyEvent(event)) {
+            return true;
+        }
         // 快捷设置弹出时，方向键 / OK 键全部由面板自己处理（触摸模式下系统焦点不可靠）
         if (quickPanel != null && quickPanel.isShowing()) {
             int kc = event.getKeyCode();
@@ -1078,6 +1123,7 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
         if (setupPanel.getVisibility() != View.VISIBLE
                 && settingsPage.getVisibility() != View.VISIBLE
                 && quickPanel.getVisibility() != View.VISIBLE
+                && helpPage.getVisibility() != View.VISIBLE
                 && currentState == Player.STATE_PLAYING) {
             int kc = event.getKeyCode();
             if (event.getAction() == KeyEvent.ACTION_UP && event.getRepeatCount() == 0
@@ -1162,7 +1208,8 @@ public final class MainActivity extends Activity implements Player.Listener, Pla
 
     private void refreshOverlay() {
         if (setupPanel.getVisibility() == View.VISIBLE
-                || settingsPage.getVisibility() == View.VISIBLE) {
+                || settingsPage.getVisibility() == View.VISIBLE
+                || (helpPage != null && helpPage.getVisibility() == View.VISIBLE)) {
             overlay.setVisibility(View.GONE);
             hudView.setVisibility(View.GONE);
             return;

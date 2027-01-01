@@ -1,0 +1,43 @@
+Mirror your Android handheld's picture and sound to this TV, portable screen or old phone - wirelessly, with no PC in the loop. This side is view-only; it cannot drive the handheld (for mouse / keyboard / gamepad input use the PC app MuMuLink).
+
+## First time (once per handheld reboot)
+
+- Step 1 · Turn on Wireless debugging on the handheld. Either:
+- install MuMuLink on a PC, connect the handheld over USB and use Connect → Wireless connection → "Enable wireless debugging over USB" (one click);
+- or do it on the handheld: Settings → Developer options → Wireless debugging → on.
+- Step 2 · Put both devices on the same Wi-Fi. Prefer 5 GHz on the handheld, and disable guest network / AP isolation on the router, otherwise they cannot see each other.
+- Step 3 · Open this app on the TV, wait for the handheld to show up in the list on the right (it refreshes every 4 s), tap it to select it, then tap Connect.
+- Step 4 · On the first connection the handheld asks "Allow USB debugging?". Tick "Always allow from this computer" and tap Allow - it will not ask again.
+
+> Wireless debugging switches itself off when the handheld reboots, so it has to be enabled again (step 1). That is an Android security rule, not a bug in this app.
+
+## While playing
+
+- Tap the screen, or press OK on the remote: show / hide the performance overlay (FPS, latency, bitrate, dropped frames).
+- Press Back on the remote: quick settings (fit mode, frame interpolation, upscaling, overlay). Press Back again to close it.
+- For finer control open Settings. Encoding and resolution options only apply after reconnecting.
+- To stop casting: press Back to close quick settings, then Back again.
+
+## Choosing the picture options
+
+- Frame interpolation: off / frame blend (default - softest, adds no latency, slight ghosting on fast motion) / optical flow (crisper and closer to real high frame rates, but about one frame behind and it can tear on animated content). Old devices that cannot run optical flow fall back to frame blending automatically.
+- Minimum displayed frame rate: the TV shows at least this many frames no matter what the handheld sends (default 60). On a 60 Hz screen a higher value will not look smoother - lock the game itself to 45 or 60 fps first.
+- Super resolution (FSR): when the handheld picture is smaller than the screen, it is upscaled with edge-aware math - sharper than plain stretching. Off by default.
+- Sharpness: unsharp mask used when the picture is not upscaled. Default 35; too high brings white edges and grain.
+- If it stutters: drop "Frame rate" to 30 and "Max resolution" to 720 - that helps far more than raising the bitrate.
+
+## Cannot connect, no sound, black screen?
+
+- Handheld not in the list: check that wireless debugging is still on and both devices share one Wi-Fi, then press Refresh. Still nothing? Type the handheld's IP and port into the fields on the right (both are shown on the wireless debugging screen).
+- Connected but black or laggy: set frame rate to 30 and bitrate to 6 Mbps. A weak or distant Wi-Fi causes exactly this.
+- Picture but no sound: make sure Settings → Audio → "Enable sound" is ticked, and turn the handheld's own volume up - there are two volumes.
+- Latency feels high: set interpolation to off. Interpolation always shows the picture a bit later, which is most noticeable in action games.
+
+## Interface language
+
+Settings → About → Language: 中文 / English / follow the system. The interface reloads once after you change it (a running session needs reconnecting).
+
+## More
+
+- This app is pure Java without AndroidX; the repository is MuMuLink-Receiver (build instructions and the third-party component list live there).
+- The PC sibling app, MuMuLink, mirrors the handheld to a computer and can control it with mouse, keyboard and gamepad.

@@ -87,6 +87,15 @@ final class Lang {
         put("完成", "Done");
         put("恢复默认", "Reset");
         put("关闭", "Close");
+        put("使用说明", "How to use");
+        put("返回", "Back");
+        put("打开", "Open");
+        put("第一次用先看这里 · 离线可看", "Read this first - works offline");
+        put("第一次怎么连、画面参数怎么选、连不上怎么办，全写在这一页里（说明文字打进安装包里，断网也能看）。",
+                "How to connect for the first time, what each picture option does and what to do when nothing shows up - "
+                        + "all on one page, bundled inside the APK so it works offline.");
+        put("MuMuLink 接收端 {0} · 本说明随安装包一起打进 App，断网也能看",
+                "MuMuLink Receiver {0} - this guide ships inside the APK, so it works offline");
         put("◀ 上一步", "◀ Back");
         put("下一步 ▶", "Next ▶");
         put("自动翻页中", "Auto paging");

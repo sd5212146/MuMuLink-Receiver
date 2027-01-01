@@ -31,6 +31,9 @@ final class SettingsPage extends FrameLayout {
 
         /** 改了界面语言（需要重建一次界面）。 */
         void onLanguageChanged();
+
+        /** 要求打开「使用说明」页（整篇说明随包打进 assets，装机后不用再去翻网页）。 */
+        void onOpenHelp();
     }
 
     private static final String[] CODEC_ITEMS = {"H.264（默认，兼容老设备）", "H.265（更清晰省带宽）"};
@@ -261,6 +264,35 @@ final class SettingsPage extends FrameLayout {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 0, UiKit.dp(ctx, 8), 0, UiKit.dp(ctx, 6)));
         aboutRow("版本", Lang.f("MuMuLink 接收端 {0}（安卓 · 纯 Java 无第三方库）", appVersion()));
         aboutRow("怎么连", "电视 / 大屏和掌机连同一个 Wi-Fi，掌机先开通一次无线调试（用电脑 MuMuLink 的「无线连接」开，或在掌机开发者选项里开），在列表里点一下掌机就能把画面和声音投过来。");
+        helpRow();
+    }
+
+    /** 「使用说明」入口行：跟下拉行同样的外观，点了打开整篇说明页。 */
+    private void helpRow() {
+        LinearLayout row = addRow();
+        row.setClickable(true);
+        row.setBackgroundColor(0x00000000);
+
+        LinearLayout head = new LinearLayout(ctx);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(labelView("使用说明"), UiKit.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView open = UiKit.text(ctx, Lang.tr("打开") + " ▸", 12.5f, UiKit.ACCENT, true);
+        open.setPadding(UiKit.dp(ctx, 8), UiKit.dp(ctx, 4), UiKit.dp(ctx, 8), UiKit.dp(ctx, 4));
+        open.setBackground(UiKit.roundRect(UiKit.FIELD, UiKit.dpf(ctx, 6),
+                Math.max(1, UiKit.dp(ctx, 1)), UiKit.BORDER));
+        head.addView(open);
+        row.addView(head, UiKit.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView tv = tipView("第一次怎么连、画面参数怎么选、连不上怎么办，全写在这一页里（说明文字打进安装包里，断网也能看）。");
+        LinearLayout.LayoutParams tlp = UiKit.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = UiKit.dp(ctx, 3);
+        row.addView(tv, tlp);
+
+        row.setOnClickListener(v -> { if (listener != null) listener.onOpenHelp(); });
+        head.setOnClickListener(v -> { if (listener != null) listener.onOpenHelp(); });
     }
 
     /** 「关于」品牌卡片：MuMuLink LOGO + 名称 + 版本 + 一句简介。 */
@@ -483,7 +515,8 @@ final class SettingsPage extends FrameLayout {
         LinearLayout row = addRow();
         LinearLayout head = new LinearLayout(ctx);
         head.setOrientation(LinearLayout.HORIZONTAL);
-        head.addView(labelView(label), UiKit.lp(UiKit.dp(ctx, 96), ViewGroup.LayoutParams.WRAP_CONTENT));
+        // 标签列按英文那行（How to connect）留够宽度，否则说明文字会顶到标签后面
+        head.addView(labelView(label), UiKit.lp(UiKit.dp(ctx, 124), ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView val = UiKit.text(ctx, text, 12f, UiKit.TEXT_DIM, false);
         head.addView(val, UiKit.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(head);
